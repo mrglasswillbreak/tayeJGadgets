@@ -33,9 +33,17 @@ export default function RootLayout({
     >
       <body className="min-h-full bg-background text-text">
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
+          <a
+            href="#main-content"
+            className="sr-only fixed left-4 top-4 z-50 rounded-md bg-surface px-3 py-2 text-sm text-text shadow focus:not-sr-only focus:outline-none focus:ring-2 focus:ring-accent"
+          >
+            Skip to main content
+          </a>
           <div className="flex min-h-screen flex-col">
             <SiteHeader />
-            <main className="flex-1">{children}</main>
+            <main id="main-content" className="flex-1">
+              {children}
+            </main>
             <SiteFooter />
           </div>
         </ThemeProvider>

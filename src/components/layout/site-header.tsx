@@ -21,7 +21,8 @@ function NavItem({
     <Link
       href={href}
       onClick={onClick}
-      className={`text-sm font-medium transition-colors ${
+      aria-current={isActive ? "page" : undefined}
+      className={`rounded px-1 py-0.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
         isActive ? "text-accent" : "text-text-muted hover:text-text"
       }`}
     >
@@ -39,7 +40,7 @@ export function SiteHeader() {
       <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         <Link
           href="/"
-          className="text-base font-semibold tracking-wide text-text sm:text-lg"
+          className="rounded px-1 py-0.5 text-base font-semibold tracking-wide text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent sm:text-lg"
         >
           {siteConfig.name}
         </Link>
@@ -66,9 +67,9 @@ export function SiteHeader() {
             className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-surface text-text md:hidden"
             aria-expanded={isOpen}
             aria-controls="mobile-nav"
+            aria-label={isOpen ? "Close navigation menu" : "Open navigation menu"}
             onClick={() => setIsOpen((value) => !value)}
           >
-            <span className="sr-only">Toggle navigation</span>
             <svg
               aria-hidden
               xmlns="http://www.w3.org/2000/svg"

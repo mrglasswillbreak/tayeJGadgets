@@ -17,7 +17,7 @@ export function SiteFooter() {
               <li key={item.href}>
                 <Link
                   href={item.href}
-                  className="text-sm text-text-muted transition-colors hover:text-accent"
+                  className="rounded px-1 py-0.5 text-sm text-text-muted transition-colors hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                 >
                   {item.label}
                 </Link>
@@ -31,14 +31,17 @@ export function SiteFooter() {
           <ul className="space-y-2 text-sm text-text-muted">
             <li>{siteConfig.address}</li>
             <li>
-              <a href={`tel:${siteConfig.phone}`} className="transition-colors hover:text-accent">
+              <a
+                href={`tel:${siteConfig.phone}`}
+                className="rounded px-1 py-0.5 transition-colors hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              >
                 {siteConfig.phone}
               </a>
             </li>
             <li>
               <a
                 href={`mailto:${siteConfig.email}`}
-                className="transition-colors hover:text-accent"
+                className="rounded px-1 py-0.5 transition-colors hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
               >
                 {siteConfig.email}
               </a>

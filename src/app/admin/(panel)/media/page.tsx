@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { del, put } from "@vercel/blob";
 import { revalidatePath } from "next/cache";
 import { auth } from "@/auth";
@@ -102,11 +103,15 @@ export default async function AdminMediaPage() {
             key={asset.id}
             className="grid gap-4 rounded-2xl border border-border bg-surface p-4 md:grid-cols-[180px_1fr_auto]"
           >
-            <img
-              src={asset.blobUrl}
-              alt={asset.fileName}
-              className="h-36 w-full rounded-xl border border-border object-cover"
-            />
+            <div className="relative h-36 w-full overflow-hidden rounded-xl border border-border">
+              <Image
+                src={asset.blobUrl}
+                alt={asset.fileName}
+                fill
+                unoptimized
+                className="object-cover"
+              />
+            </div>
 
             <div className="space-y-1 text-sm text-text-muted">
               <p className="font-medium text-text">{asset.fileName}</p>
