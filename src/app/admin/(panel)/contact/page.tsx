@@ -2,6 +2,8 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db } from "@/lib/db";
 
+export const dynamic = "force-dynamic";
+
 const contactSchema = z.object({
   supportEmail: z.string().trim().optional(),
   supportPhone: z.string().trim().optional(),

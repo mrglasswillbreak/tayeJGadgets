@@ -1,8 +1,11 @@
 import Image from "next/image";
 import { del, put } from "@vercel/blob";
 import { revalidatePath } from "next/cache";
-import { auth } from "@/auth";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth/options";
 import { db } from "@/lib/db";
+
+export const dynamic = "force-dynamic";
 
 function getBlobToken() {
   const token = process.env.BLOB_READ_WRITE_TOKEN;
@@ -16,7 +19,7 @@ function getBlobToken() {
 async function uploadMediaAction(formData: FormData) {
   "use server";
 
-  const userSession = await auth();
+  const userSession = await getServerSession(authOptions);
   const file = formData.get("file");
 
   if (!(file instanceof File) || file.size === 0) {

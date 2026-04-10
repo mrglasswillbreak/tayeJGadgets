@@ -1,29 +1,30 @@
-import { PrismaAdapter } from "@auth/prisma-adapter";
 import { compare } from "bcryptjs";
-import NextAuth from "next-auth";
-import Credentials from "next-auth/providers/credentials";
+import type { NextAuthOptions } from "next-auth";
+import CredentialsProvider from "next-auth/providers/credentials";
 import { z } from "zod";
 import { db } from "@/lib/db";
+import { hasAdminRole } from "@/lib/auth/roles";
 
 const credentialsSchema = z.object({
   email: z.string().email(),
   password: z.string().min(8),
 });
 
-export const { handlers, auth, signIn, signOut } = NextAuth({
-  adapter: PrismaAdapter(db),
-  session: { strategy: "database" },
+export const authOptions: NextAuthOptions = {
+  session: {
+    strategy: "jwt",
+  },
   pages: {
     signIn: "/admin/login",
   },
   providers: [
-    Credentials({
+    CredentialsProvider({
       name: "Credentials",
       credentials: {
         email: { label: "Email", type: "email" },
         password: { label: "Password", type: "password" },
       },
-      authorize: async (credentials) => {
+      async authorize(credentials) {
         const parsed = credentialsSchema.safeParse(credentials);
         if (!parsed.success) {
           return null;
@@ -39,6 +40,11 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           return null;
         }
 
+        const roleNames = user.roles.map((entry) => entry.role.name);
+        if (!hasAdminRole(roleNames)) {
+          return null;
+        }
+
         const passwordMatches = await compare(parsed.data.password, user.passwordHash);
         if (!passwordMatches) {
           return null;
@@ -49,30 +55,30 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           name: user.name,
           email: user.email,
           image: user.image,
-          roles: user.roles.map((entry) => entry.role.name),
+          roles: roleNames,
           status: user.status,
         };
       },
     }),
   ],
   callbacks: {
-    session: async ({ session, user }) => {
+    async jwt({ token, user }) {
+      if (user) {
+        token.id = user.id;
+        token.roles = user.roles ?? [];
+        token.status = user.status ?? "ACTIVE";
+      }
+
+      return token;
+    },
+    async session({ session, token }) {
       if (session.user) {
-        const userWithRoles = await db.user.findUnique({
-          where: { id: user.id },
-          include: { roles: { include: { role: true } } },
-        });
-
-        if (!userWithRoles) {
-          return session;
-        }
-
-        session.user.id = user.id;
-        session.user.roles = userWithRoles.roles.map((entry) => entry.role.name);
-        session.user.status = userWithRoles.status;
+        session.user.id = String(token.id ?? "");
+        session.user.roles = Array.isArray(token.roles) ? token.roles : [];
+        session.user.status = token.status === "DISABLED" ? "DISABLED" : "ACTIVE";
       }
 
       return session;
     },
   },
-});
+};

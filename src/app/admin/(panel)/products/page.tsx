@@ -4,6 +4,8 @@ import { z } from "zod";
 import { db } from "@/lib/db";
 import { slugify } from "@/lib/slugify";
 
+export const dynamic = "force-dynamic";
+
 const productSchema = z.object({
   categoryId: z.string().min(1, "Category is required."),
   name: z.string().trim().min(2, "Name must be at least 2 characters."),

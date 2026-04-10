@@ -15,3 +15,11 @@ declare module "next-auth" {
     status?: UserStatus;
   }
 }
+
+declare module "next-auth/jwt" {
+  interface JWT {
+    id?: string;
+    roles?: string[];
+    status?: UserStatus;
+  }
+}

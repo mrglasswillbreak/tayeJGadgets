@@ -3,6 +3,8 @@ import { z } from "zod";
 import { db } from "@/lib/db";
 import { slugify } from "@/lib/slugify";
 
+export const dynamic = "force-dynamic";
+
 const gallerySchema = z.object({
   title: z.string().trim().min(2, "Title must be at least 2 characters."),
   slug: z.string().trim().optional(),

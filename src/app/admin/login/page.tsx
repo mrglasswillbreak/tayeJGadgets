@@ -1,27 +1,27 @@
 import Link from "next/link";
+import { getServerSession } from "next-auth";
 import { redirect } from "next/navigation";
-import { auth, signIn } from "@/auth";
+import { AdminLoginForm } from "@/components/admin/admin-login-form";
+import { hasAdminRole } from "@/lib/auth/roles";
+import { authOptions } from "@/lib/auth/options";
 import { siteConfig } from "@/lib/site-config";
+
+export const dynamic = "force-dynamic";
 
 type AdminLoginPageProps = {
   searchParams?: Promise<{
-    error?: string;
+    callbackUrl?: string;
   }>;
 };
 
-const errorMessageMap: Record<string, string> = {
-  invalid: "Invalid email or password.",
-  unknown: "Login failed. Please try again.",
-};
-
 export default async function AdminLoginPage({ searchParams }: AdminLoginPageProps) {
-  const session = await auth();
-  if (session?.user) {
+  const session = await getServerSession(authOptions);
+  if (session?.user && hasAdminRole(session.user.roles)) {
     redirect("/admin");
   }
 
   const params = (await searchParams) ?? {};
-  const errorMessage = params.error ? errorMessageMap[params.error] ?? errorMessageMap.unknown : "";
+  const callbackUrl = params.callbackUrl ?? "/admin";
 
   return (
     <section className="mx-auto flex w-full max-w-md flex-1 items-center px-4 py-12 sm:px-6">
@@ -36,74 +36,7 @@ export default async function AdminLoginPage({ searchParams }: AdminLoginPagePro
           </p>
         </div>
 
-        <form
-          action={async (formData) => {
-            "use server";
-
-            const email = String(formData.get("email") ?? "")
-              .trim()
-              .toLowerCase();
-            const password = String(formData.get("password") ?? "");
-
-            try {
-              await signIn("credentials", {
-                email,
-                password,
-                redirectTo: "/admin",
-              });
-            } catch (error) {
-              const isCredentialsError =
-                typeof error === "object" &&
-                error !== null &&
-                "type" in error &&
-                error.type === "CredentialsSignin";
-
-              redirect(`/admin/login?error=${isCredentialsError ? "invalid" : "unknown"}`);
-            }
-          }}
-          className="mt-8 space-y-4"
-        >
-          <div className="space-y-1.5">
-            <label className="text-sm font-medium text-text" htmlFor="email">
-              Email
-            </label>
-            <input
-              id="email"
-              name="email"
-              type="email"
-              required
-              autoComplete="email"
-              className="h-11 w-full rounded-xl border border-border bg-background px-3 text-sm text-text outline-none transition-colors focus:border-accent"
-            />
-          </div>
-
-          <div className="space-y-1.5">
-            <label className="text-sm font-medium text-text" htmlFor="password">
-              Password
-            </label>
-            <input
-              id="password"
-              name="password"
-              type="password"
-              required
-              autoComplete="current-password"
-              className="h-11 w-full rounded-xl border border-border bg-background px-3 text-sm text-text outline-none transition-colors focus:border-accent"
-            />
-          </div>
-
-          {errorMessage ? (
-            <p className="rounded-xl border border-red-400/30 bg-red-500/10 px-3 py-2 text-sm text-red-600 dark:text-red-300">
-              {errorMessage}
-            </p>
-          ) : null}
-
-          <button
-            type="submit"
-            className="inline-flex h-11 w-full items-center justify-center rounded-xl bg-accent px-4 text-sm font-medium text-white transition-colors hover:bg-accent-strong"
-          >
-            Sign in
-          </button>
-        </form>
+        <AdminLoginForm callbackUrl={callbackUrl} />
 
         <p className="mt-5 text-center text-xs text-text-muted">
           Return to{" "}

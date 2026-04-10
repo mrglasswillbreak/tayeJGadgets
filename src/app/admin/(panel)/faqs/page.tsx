@@ -2,6 +2,8 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db } from "@/lib/db";
 
+export const dynamic = "force-dynamic";
+
 const faqSchema = z.object({
   question: z.string().trim().min(5),
   answer: z.string().trim().min(5),

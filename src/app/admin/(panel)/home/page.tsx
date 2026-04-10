@@ -2,6 +2,8 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db } from "@/lib/db";
 
+export const dynamic = "force-dynamic";
+
 const heroSlideSchema = z.object({
   heading: z.string().trim().min(2),
   subheading: z.string().trim().optional(),

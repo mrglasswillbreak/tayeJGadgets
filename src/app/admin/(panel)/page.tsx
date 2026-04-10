@@ -1,5 +1,7 @@
 import { db } from "@/lib/db";
 
+export const dynamic = "force-dynamic";
+
 export default async function AdminDashboardPage() {
   const [categoryCount, productCount, inquiryCount, mediaCount] = await Promise.all([
     db.category.count(),

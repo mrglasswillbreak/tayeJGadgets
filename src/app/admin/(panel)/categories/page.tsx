@@ -3,6 +3,8 @@ import { z } from "zod";
 import { db } from "@/lib/db";
 import { slugify } from "@/lib/slugify";
 
+export const dynamic = "force-dynamic";
+
 const categorySchema = z.object({
   name: z.string().trim().min(2, "Name must be at least 2 characters."),
   slug: z.string().trim().optional(),

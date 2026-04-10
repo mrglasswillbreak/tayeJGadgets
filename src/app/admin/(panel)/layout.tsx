@@ -1,35 +1,21 @@
 import Link from "next/link";
+import { getServerSession } from "next-auth";
 import { redirect } from "next/navigation";
-import { auth, signOut } from "@/auth";
+import { AdminSignOutButton } from "@/components/admin/admin-sign-out-button";
 import { adminNavItems } from "@/lib/admin-nav";
 import { hasAdminRole } from "@/lib/auth/roles";
+import { authOptions } from "@/lib/auth/options";
 import { siteConfig } from "@/lib/site-config";
 import { cn } from "@/lib/utils";
+
+export const dynamic = "force-dynamic";
 
 type AdminLayoutProps = Readonly<{
   children: React.ReactNode;
 }>;
 
-async function SignOutButton() {
-  return (
-    <form
-      action={async () => {
-        "use server";
-        await signOut({ redirectTo: "/admin/login" });
-      }}
-    >
-      <button
-        type="submit"
-        className="inline-flex h-9 items-center justify-center rounded-full border border-border bg-surface px-4 text-xs font-semibold uppercase tracking-wider text-text transition-colors hover:border-accent hover:text-accent"
-      >
-        Sign out
-      </button>
-    </form>
-  );
-}
-
 export default async function AdminLayout({ children }: AdminLayoutProps) {
-  const session = await auth();
+  const session = await getServerSession(authOptions);
   if (!session?.user) {
     redirect("/admin/login");
   }
@@ -48,7 +34,7 @@ export default async function AdminLayout({ children }: AdminLayoutProps) {
             </p>
             <h1 className="mt-1 text-xl font-semibold text-text">Admin CMS</h1>
           </div>
-          <SignOutButton />
+          <AdminSignOutButton />
         </div>
       </header>
 

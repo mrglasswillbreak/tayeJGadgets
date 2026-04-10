@@ -3,6 +3,8 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db } from "@/lib/db";
 
+export const dynamic = "force-dynamic";
+
 const createUserSchema = z.object({
   name: z.string().trim().min(2),
   email: z.string().email(),

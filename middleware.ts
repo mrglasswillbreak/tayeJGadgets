@@ -1,39 +1,38 @@
+import { withAuth } from "next-auth/middleware";
 import { NextResponse } from "next/server";
-import type { NextRequest } from "next/server";
-import { auth } from "@/auth";
 import { hasAdminRole } from "@/lib/auth/roles";
 
-type AdminMiddlewareRequest = NextRequest & {
-  auth?: {
-    user?: {
-      roles?: string[];
-    };
-  };
-};
+export default withAuth(
+  function middleware(request) {
+    if (request.nextUrl.pathname === "/admin/login") {
+      return NextResponse.next();
+    }
 
-export default auth((request: AdminMiddlewareRequest) => {
-  const { pathname } = request.nextUrl;
+    const tokenRoles = Array.isArray(request.nextauth.token?.roles)
+      ? (request.nextauth.token?.roles as string[])
+      : [];
 
-  if (!pathname.startsWith("/admin")) {
+    if (!hasAdminRole(tokenRoles)) {
+      return NextResponse.redirect(new URL("/", request.url));
+    }
+
     return NextResponse.next();
-  }
+  },
+  {
+    callbacks: {
+      authorized: ({ token, req }) => {
+        if (req.nextUrl.pathname === "/admin/login") {
+          return true;
+        }
 
-  if (pathname === "/admin/login") {
-    return NextResponse.next();
-  }
-
-  if (!request.auth?.user) {
-    const loginUrl = new URL("/admin/login", request.nextUrl.origin);
-    loginUrl.searchParams.set("callbackUrl", request.nextUrl.pathname);
-    return NextResponse.redirect(loginUrl);
-  }
-
-  if (!hasAdminRole(request.auth.user.roles)) {
-    return NextResponse.redirect(new URL("/", request.nextUrl.origin));
-  }
-
-  return NextResponse.next();
-});
+        return !!token;
+      },
+    },
+    pages: {
+      signIn: "/admin/login",
+    },
+  },
+);
 
 export const config = {
   matcher: ["/admin/:path*"],
